@@ -13,6 +13,7 @@ const { ipcRenderer } = require('electron');
 const DiscordRPC = require('discord-rpc');
 
 import { config, logger, changePanel, database, addAccount, accountSelect, t } from './utils.js';
+import { applyBackground, preloadBackground } from './utils/background.js';
 import Login from './panels/login.js';
 import Home from './panels/home.js';
 import Settings from './panels/settings.js';
@@ -30,6 +31,10 @@ class Launcher {
         this.news = await config.GetNews();
         this.database = await new database().init();
         this.createPanels(Login, Home, Settings);
+        // Le fond suit l'instance sélectionnée (CentralCorp)
+        window.addEventListener('origin:instance-applied', () => {
+            if (this.currentAccount) applyBackground(this.config, this.currentAccount);
+        });
         this.getAccounts();
         this.initDiscordRPC();
     }
@@ -290,49 +295,16 @@ class Launcher {
 
     updateWhitelist(account) {
         const playBtn = document.querySelector(".play-btn");
-        if (this.config.whitelist_activate &&
-            (!this.config.whitelist.includes(account.name) &&
-                !this.config.whitelist_roles.includes(account.user_info.role.name))) {
-            playBtn.style.background = "#696969";
-            playBtn.style.pointerEvents = "none";
-            playBtn.style.boxShadow = "none";
-            playBtn.style.opacity = "0.6";
-            playBtn.title = t('unavailable');
-        } else {
-            playBtn.style.background = "";
-            playBtn.style.pointerEvents = "auto";
-            playBtn.style.boxShadow = "";
-            playBtn.style.opacity = "1";
-            playBtn.title = t('play');
-        }
+        const roleName = account.user_info?.role?.name;
+        const denied = this.config.whitelist_activate &&
+            !(this.config.whitelist || []).includes(account.name) &&
+            !(this.config.whitelist_roles || []).includes(roleName);
+        playBtn.classList.toggle("locked", !!denied);
+        playBtn.title = denied ? t('unavailable') : t('play');
     }
 
     preloadBackground(account) {
-        return new Promise((resolve) => {
-            const defaultBg = '../src/assets/images/background/light.jpg';
-            let backgroundUrl = null;
-
-            if (this.config.role_data && account.user_info && account.user_info.role) {
-                for (const roleKey in this.config.role_data) {
-                    if (this.config.role_data.hasOwnProperty(roleKey)) {
-                        const role = this.config.role_data[roleKey];
-                        if (account.user_info.role.name === role.name && role.background) {
-                            const urlPattern = /^(https?:\/\/)/;
-                            if (urlPattern.test(role.background)) {
-                                backgroundUrl = role.background;
-                            }
-                            break;
-                        }
-                    }
-                }
-            }
-
-            const finalBgUrl = backgroundUrl || defaultBg;
-            const img = new Image();
-            img.onload = () => resolve();
-            img.onerror = () => resolve();
-            img.src = finalBgUrl;
-        });
+        return preloadBackground(this.config, account);
     }
 
     preloadNewsImages() {
@@ -365,50 +337,10 @@ class Launcher {
     }
 
     updateBackground(account) {
-        const defaultBg = '../src/assets/images/background/light.jpg';
-        let backgroundUrl = null;
-
-        if (this.config.role_data && account.user_info && account.user_info.role) {
-            for (const roleKey in this.config.role_data) {
-                if (this.config.role_data.hasOwnProperty(roleKey)) {
-                    const role = this.config.role_data[roleKey];
-                    if (account.user_info.role.name === role.name && role.background) {
-                        const urlPattern = /^(https?:\/\/)/;
-                        if (urlPattern.test(role.background)) {
-                            backgroundUrl = role.background;
-                        }
-                        break;
-                    }
-                }
-            }
-        }
-
-        const finalBgUrl = backgroundUrl || defaultBg;
-
-        if (!document.getElementById('bg-transition-overlay')) {
-            const overlay = document.createElement('div');
-            overlay.id = 'bg-transition-overlay';
-            overlay.style.cssText = `
-                position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-                z-index: -1; opacity: 0; transition: opacity 0.5s ease;
-                background-size: cover; background-position: center;
-            `;
-            document.body.appendChild(overlay);
-        }
-
-        const overlay = document.getElementById('bg-transition-overlay');
-        overlay.style.backgroundImage = `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url(${finalBgUrl})`;
-
-        requestAnimationFrame(() => {
-            overlay.style.opacity = '1';
-        });
-
-        setTimeout(() => {
-            document.body.style.background = `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url(${finalBgUrl}) black no-repeat center center scroll`;
-            document.body.style.backgroundSize = 'cover';
-            overlay.style.opacity = '0';
-        }, 550);
+        this.currentAccount = account;
+        return applyBackground(this.config, account);
     }
+
     getAzAuthUrl() {
         const baseUrl = settings_url.endsWith('/') ? settings_url : `${settings_url}/`;
         return pkg.env === 'azuriom'

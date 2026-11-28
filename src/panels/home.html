@@ -1,68 +1,96 @@
 <style class="bodyimg"></style>
 <div class="home-content">
-    <aside class="sidebar">
-        <div class="sidebar-top">
+    <header class="topbar">
+        <div class="brand">
+            <img class="brand-logo" src="assets/images/logo.png" alt="Origin Studio">
+            <span class="brand-name">Origin Studio</span>
+        </div>
+        <div class="server-status" id="server-status">
+            <span class="status-dot off" id="status-dot"></span>
+            <span class="server-name" id="server-name"></span>
+            <span class="status-sep">·</span>
+            <span class="server-state" id="server-desc"></span>
+            <span class="status-sep">·</span>
+            <span class="players" id="players-connected"></span>
+        </div>
+        <div class="player-zone">
+            <div class="player-info">
+                <div class="player-name"></div>
+                <div class="player-role"></div>
+                <div class="player-monnaie"></div>
+            </div>
             <div class="player-avatar-wrapper">
                 <div class="player-head"></div>
                 <div class="player-tooltip">
                     <div class="player-tooltip-role"></div>
-                    <div class="player-monnaie"></div>
                 </div>
             </div>
-            <div class="player-role"></div>
-        </div>
-        <div class="sidebar-middle">
-            <div class="play-element">
-                <button class="play-btn" id="play-btn"></button>
-                <div class="download-content">
-                    <div class="text-download" id="text-download"></div>
-                    <progress value="0" max="0" class="progress-bar"></progress>
-                </div>
-            </div>
-        </div>
-        <div class="sidebar-bottom">
             <button class="settings-btn icon-settings" id="settings-btn"></button>
         </div>
-    </aside>
+    </header>
 
-    <main class="main-content">
-        <section class="news-section">
-            <div class="news-list"></div>
+    <div class="advert-banner" id="advert-banner" style="display:none;"></div>
+
+    <main class="home-grid">
+        <section class="stage">
+            <div class="hero">
+                <div class="hero-eyebrow" id="hero-eyebrow"></div>
+                <h1 class="hero-title" id="hero-title"></h1>
+                <p class="hero-text" id="hero-text"></p>
+            </div>
+
+            <div class="launch-card" id="launch-card">
+                <div class="launch-head">
+                    <div class="launch-icon" id="launch-icon"></div>
+                    <div class="launch-meta">
+                        <div class="launch-name" id="launch-name"></div>
+                        <div class="launch-chips">
+                            <span class="chip" id="launch-version"></span>
+                            <span class="chip chip-accent" id="launch-loader"></span>
+                        </div>
+                    </div>
+                    <button class="play-btn" id="play-btn" type="button"></button>
+                </div>
+                <p class="launch-desc" id="launch-desc"></p>
+
+                <div class="progress-zone" id="progress-zone" hidden>
+                    <div class="progress-row">
+                        <span class="progress-stage" id="progress-stage"></span>
+                        <span class="progress-percent" id="progress-percent"></span>
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+                    <div class="progress-row progress-sub">
+                        <span id="progress-speed"></span>
+                        <span id="progress-eta"></span>
+                    </div>
+                </div>
+                <div class="launch-error" id="launch-error" hidden></div>
+            </div>
         </section>
 
-        <aside class="info-section">
-            <div class="info-item">
-                <div class="server">
-                    <img class="server-img" />
-                    <div class="server-text">
-                        <div class="name" id="server-name"></div>
-                        <div class="desc" id="server-desc"></div>
-                    </div>
-                    <div class="etat-text">
-                        <div class="text" id="players-connected"></div>
-                        <div class="online off"></div>
-                    </div>
-                </div>
-            </div>
-            <div class="info-item ytb-container">
+        <aside class="side">
+            <section class="panel-block">
+                <div class="block-title" id="library-title"></div>
+                <div class="instance-list" id="instance-list"></div>
+            </section>
+
+            <section class="panel-block news-section">
+                <div class="block-title" id="news-title"></div>
+                <div class="news-list"></div>
+            </section>
+
+            <section class="panel-block ytb-container">
                 <div class="ytb">
-                    <div class="ytb-header">
-                        <div class="header-text">
-                            <div class="title-change" id="video-title"></div>
-                        </div>
-                    </div>
+                    <div class="block-title" id="video-title"></div>
                     <div class="video">
                         <div class="youtube-thumbnail">
-                            <img class="thumbnail-img" alt="YouTube Thumbnail" />
-                            <button class="ytb-play-btn" id="play-video-btn"></button>
+                            <img class="thumbnail-img" alt="" />
+                            <button class="ytb-play-btn" id="play-video-btn" type="button"></button>
                         </div>
-                        <div class="video-credits"></div>
-                        <div class="icon-ytb ytb-btn" id="view-video-btn"></div>
+                        <button class="ytb-btn" id="view-video-btn" type="button"></button>
                     </div>
                 </div>
-            </div>
+            </section>
         </aside>
-
-        <div class="advert-banner" id="advert-banner" style="display:none;"></div>
     </main>
 </div>

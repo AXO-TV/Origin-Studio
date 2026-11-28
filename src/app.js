@@ -35,11 +35,24 @@ ipcMain.on('update-window-dev-tools', () => UpdateWindow.getWindow().webContents
 ipcMain.on('main-window-open', () => MainWindow.createWindow())
 ipcMain.on('main-window-dev-tools', () => MainWindow.getWindow().webContents.openDevTools())
 ipcMain.on('main-window-close', () => MainWindow.destroyWindow())
-ipcMain.on('main-window-progress', (event, options) => MainWindow.getWindow().setProgressBar(options.DL / options.totDL))
-ipcMain.on('main-window-progress-reset', () => MainWindow.getWindow().setProgressBar(0))
-ipcMain.on('main-window-minimize', () => MainWindow.getWindow().minimize())
+// Progression de la barre des taches : accepte {progress,size} (renderer) ou {DL,totDL} (ancien format).
+// Valeur toujours bornee entre 0 et 1, jamais NaN ; -1 retire la barre.
+ipcMain.on('main-window-progress', (event, options) => {
+    const win = MainWindow.getWindow();
+    if (!win || win.isDestroyed()) return;
+    const done = Number(options && (options.progress ?? options.DL));
+    const total = Number(options && (options.size ?? options.totDL));
+    if (!Number.isFinite(done) || !Number.isFinite(total) || total <= 0) return win.setProgressBar(-1);
+    win.setProgressBar(Math.min(1, Math.max(0, done / total)));
+})
+ipcMain.on('main-window-progress-reset', () => {
+    const win = MainWindow.getWindow();
+    if (win && !win.isDestroyed()) win.setProgressBar(-1);
+})
+ipcMain.on('main-window-minimize', () => MainWindow.getWindow()?.minimize())
 
 ipcMain.on('main-window-maximize', () => {
+    if (!MainWindow.getWindow()) return;
     if (MainWindow.getWindow().isMaximized()) {
         MainWindow.getWindow().unmaximize();
     } else {
@@ -47,8 +60,8 @@ ipcMain.on('main-window-maximize', () => {
     }
 })
 
-ipcMain.on('main-window-hide', () => MainWindow.getWindow().hide())
-ipcMain.on('main-window-show', () => MainWindow.getWindow().show())
+ipcMain.on('main-window-hide', () => MainWindow.getWindow()?.hide())
+ipcMain.on('main-window-show', () => MainWindow.getWindow()?.show())
 
 ipcMain.handle('is-dark-theme', (_, theme) => {
     if (theme === 'dark') return true

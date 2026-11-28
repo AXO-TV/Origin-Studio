@@ -5,6 +5,7 @@
  *
  * Edited by CentralCorp Team
  */
+import { applyBackground } from '../utils/background.js';
 import { database, changePanel, addAccount, accountSelect, showLoadingOverlay, hideLoadingOverlay, t } from '../utils.js';
 const { AZauth } = require('minecraft-java-core-azbetter');
 const { ipcRenderer, shell } = require('electron');
@@ -105,41 +106,7 @@ class Login {
     }
 
     updateBackground(account) {
-        return new Promise((resolve) => {
-            const defaultBg = '../src/assets/images/background/light.jpg';
-            let backgroundUrl = null;
-
-            if (this.config.role_data && account.user_info && account.user_info.role) {
-                for (const roleKey in this.config.role_data) {
-                    if (this.config.role_data.hasOwnProperty(roleKey)) {
-                        const role = this.config.role_data[roleKey];
-                        if (account.user_info.role.name === role.name && role.background) {
-                            const urlPattern = /^(https?:\/\/)/;
-                            if (urlPattern.test(role.background)) {
-                                backgroundUrl = role.background;
-                            }
-                            break;
-                        }
-                    }
-                }
-            }
-
-            const finalBgUrl = backgroundUrl || defaultBg;
-            const img = new Image();
-            img.onload = () => {
-                document.body.style.background = `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url(${finalBgUrl}) black no-repeat center center scroll`;
-                document.body.style.backgroundSize = 'cover';
-                resolve();
-            };
-
-            img.onerror = () => {
-                document.body.style.background = `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url(${defaultBg}) black no-repeat center center scroll`;
-                document.body.style.backgroundSize = 'cover';
-                resolve();
-            };
-
-            img.src = finalBgUrl;
-        });
+        return applyBackground(this.config, account);
     }
 
     getOnline() {

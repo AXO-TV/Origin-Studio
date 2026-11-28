@@ -74,6 +74,7 @@ function addAccount(data) {
 
 function accountSelect(uuid) {
     const account = document.getElementById(uuid);
+    if (!account) return;
     const pseudo = account.querySelector('.account-name').innerText;
     const activeAccount = document.querySelector('.active-account');
 
@@ -87,6 +88,8 @@ function headplayer(pseudo) {
     const timestamp = new Date().getTime();
     const skin_url = `${azauth}api/skin-api/avatars/face/${pseudo}/?t=${timestamp}`;
     document.querySelector(".player-head").style.backgroundImage = `url(${skin_url})`;
+    const nameEl = document.querySelector(".player-name");
+    if (nameEl) nameEl.textContent = pseudo;
 }
 
 function getAzAuthUrl() {

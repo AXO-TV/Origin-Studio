@@ -21,7 +21,44 @@ function getAzAuthUrl(config) {
     return pkg.env === 'azuriom' ? baseUrl : config.azauth.endsWith('/') ? config.azauth : `${config.azauth}/`;
 }
 
+function getApiBase() {
+    const baseUrl = settings_url.endsWith('/') ? settings_url : `${settings_url}/`;
+    return `${baseUrl}api/centralcorp`;
+}
+
+async function getJson(url, timeout = 10000) {
+    const response = await fetch(url, { timeout });
+    if (!response.ok) throw new Error(`HTTP ${response.status} (${url})`);
+    return response.json();
+}
+
 class Config {
+    /** Liste des instances activees (CentralCorp). Renvoie [] si l'API n'est pas disponible. */
+    async GetInstances() {
+        if (pkg.env !== 'azuriom') return [];
+        try {
+            const data = await getJson(`${getApiBase()}/instances`);
+            return Array.isArray(data.instances) ? data.instances : [];
+        } catch (error) {
+            console.error("Failed to fetch instances:", error);
+            return [];
+        }
+    }
+
+    /** URL de la liste de fichiers d'une instance (ou du dossier global en mode historique). */
+    GetFilesUrl(slug) {
+        if (pkg.env !== 'azuriom') return `${settings_url.endsWith('/') ? settings_url : settings_url + '/'}data/`;
+        if (!slug) return `${getApiBase()}/files`;
+        if (!/^[a-zA-Z0-9_-]+$/.test(String(slug))) throw new Error('Identifiant d\'instance invalide');
+        return `${getApiBase()}/instances/${encodeURIComponent(slug)}/files`;
+    }
+
+    /** Configuration complete d'une instance (config generale + surcharges de l'instance). */
+    async GetInstance(slug) {
+        if (!/^[a-zA-Z0-9_-]+$/.test(String(slug))) throw new Error('Identifiant d\'instance invalide');
+        return getJson(`${getApiBase()}/instances/${encodeURIComponent(slug)}`);
+    }
+
     async GetConfig() {
         try {
             const response = await fetch(getConfigUrl());

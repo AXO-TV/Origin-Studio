@@ -7,7 +7,9 @@
  */
 'use strict';
 
+import { applyBackground } from '../utils/background.js';
 import { database, changePanel, accountSelect, Slider, showLoadingOverlay, hideLoadingOverlay, t } from '../utils.js';
+import instances, { getGamePath } from '../utils/instances.js';
 const dataDirectory = process.env.APPDATA || (process.platform == 'darwin' ? process.env.HOME + '/Library/Application Support' : process.env.HOME);
 
 const os = require('os');
@@ -29,8 +31,8 @@ class Settings {
         this.initAccount();
         this.initRam();
         this.initLauncherSettings();
-        this.updateModsConfig();
-        this.initOptionalMods();
+        this.refreshMods();
+        window.addEventListener('origin:instance-changed', () => this.refreshMods());
         this.headplayer();
         this.initSkinDropzone();
     }
@@ -179,60 +181,16 @@ class Settings {
 
     updateWhitelist(account) {
         const playBtn = document.querySelector(".play-btn");
-
-        if (this.config.whitelist_activate &&
-            (!this.config.whitelist.includes(account.name) &&
-                !this.config.whitelist_roles.includes(account.user_info.role.name))) {
-            playBtn.style.background = "#696969";
-            playBtn.style.pointerEvents = "none";
-            playBtn.style.boxShadow = "none";
-            playBtn.textContent = t('unavailable');
-        } else {
-            playBtn.style.background = "";
-            playBtn.style.pointerEvents = "auto";
-            playBtn.style.boxShadow = "";
-            playBtn.style.opacity = "1";
-            playBtn.textContent = t('play');
-        }
+        const roleName = account.user_info?.role?.name;
+        const denied = this.config.whitelist_activate &&
+            !(this.config.whitelist || []).includes(account.name) &&
+            !(this.config.whitelist_roles || []).includes(roleName);
+        playBtn.classList.toggle("locked", !!denied);
+        playBtn.title = denied ? t('unavailable') : t('play');
     }
 
     updateBackground(account) {
-        return new Promise((resolve) => {
-            const defaultBg = '../src/assets/images/background/light.jpg';
-            let backgroundUrl = null;
-
-            if (this.config.role_data && account.user_info && account.user_info.role) {
-                for (const roleKey in this.config.role_data) {
-                    if (this.config.role_data.hasOwnProperty(roleKey)) {
-                        const role = this.config.role_data[roleKey];
-                        if (account.user_info.role.name === role.name && role.background) {
-                            const urlPattern = /^(https?:\/\/)/;
-                            if (urlPattern.test(role.background)) {
-                                backgroundUrl = role.background;
-                            }
-                            break;
-                        }
-                    }
-                }
-            }
-
-            const finalBgUrl = backgroundUrl || defaultBg;
-
-            const img = new Image();
-            img.onload = () => {
-                document.body.style.background = `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url(${finalBgUrl}) black no-repeat center center scroll`;
-                document.body.style.backgroundSize = 'cover';
-                resolve();
-            };
-
-            img.onerror = () => {
-                document.body.style.background = `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url(${defaultBg}) black no-repeat center center scroll`;
-                document.body.style.backgroundSize = 'cover';
-                resolve();
-            };
-
-            img.src = finalBgUrl;
-        });
+        return applyBackground(this.config, account);
     }
 
     initAccount() {
@@ -307,9 +265,26 @@ class Settings {
         });
     }
 
+    /** Les mods optionnels dependent de l'instance selectionnee (chaque instance a son dossier). */
+    async refreshMods() {
+        try {
+            await instances.whenReady();
+            const list = document.getElementById('mods-list');
+            if (list) list.innerHTML = '';
+            await this.updateModsConfig();
+            await this.initOptionalMods();
+        } catch (e) {
+            console.error('[Settings] mods optionnels indisponibles :', e);
+        }
+    }
+
+    getGameDir() {
+        return getGamePath(instances.getDataDirectory() || this.config.dataDirectory);
+    }
+
     async updateModsConfig() {
-        const modsDir = path.join(`${dataDirectory}/${process.platform == 'darwin' ? this.config.dataDirectory : `.${this.config.dataDirectory}`}`, 'mods');
-        const launcherConfigDir = path.join(`${dataDirectory}/${process.platform == 'darwin' ? this.config.dataDirectory : `.${this.config.dataDirectory}`}`, 'launcher_config');
+        const modsDir = path.join(this.getGameDir(), 'mods');
+        const launcherConfigDir = path.join(this.getGameDir(), 'launcher_config');
         const modsConfigFile = path.join(launcherConfigDir, 'mods_config.json');
 
         const baseUrl = settings_url.endsWith('/') ? settings_url : `${settings_url}/`;
@@ -350,8 +325,8 @@ class Settings {
     }
 
     async initOptionalMods() {
-        const modsDir = path.join(`${dataDirectory}/${process.platform == 'darwin' ? this.config.dataDirectory : `.${this.config.dataDirectory}`}`, 'mods');
-        const launcherConfigDir = path.join(`${dataDirectory}/${process.platform == 'darwin' ? this.config.dataDirectory : `.${this.config.dataDirectory}`}`, 'launcher_config');
+        const modsDir = path.join(this.getGameDir(), 'mods');
+        const launcherConfigDir = path.join(this.getGameDir(), 'launcher_config');
         const modsConfigFile = path.join(launcherConfigDir, 'mods_config.json');
         const modsListElement = document.getElementById('mods-list');
 

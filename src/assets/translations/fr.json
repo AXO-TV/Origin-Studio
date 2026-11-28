@@ -79,5 +79,17 @@
     "error_skin_size": "L'image doit faire 64x64 pixels.",
     "no_mod_description": "Aucune description pour ce mod",
     "recommended": "Recommandé",
-    "mod_info_missing_admin": "Les informations pour le mod ${mod} n'ont pas étés mises par les administrateurs."
+    "mod_info_missing_admin": "Les informations pour le mod ${mod} n'ont pas étés mises par les administrateurs.",
+    "instances": "Instances",
+    "news": "Actualités",
+    "hero_default": "Rejoignez l'aventure Origin Studio.",
+    "in_progress": "En cours…",
+    "closed_early": "Le jeu s'est fermé avant d'avoir démarré.",
+    "stage_preparing": "Préparation du lancement",
+    "stage_checking": "Vérification des fichiers",
+    "stage_downloading": "Téléchargement des fichiers",
+    "stage_installing": "Installation des dépendances",
+    "stage_starting": "Lancement du jeu",
+    "remaining": "Temps restant",
+    "no_account_selected": "Aucun compte sélectionné. Reconnectez-vous depuis les paramètres."
 }

@@ -1,7 +1,7 @@
 {
     "name": "origin-studio",
     "preductname": "Origin Studio",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "Launcher du serveur Origin Studio",
     "main": "src/app.js",
     "author": "AXO,Xevos, Riptiaz/Boulldogo/Vexato/Luuxis",

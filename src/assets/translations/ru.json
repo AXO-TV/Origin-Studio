@@ -80,5 +80,17 @@
     "error_skin_size": "Изображение должно быть 64x64 пикселей.",
     "no_mod_description": "Нет описания для этого мода",
     "recommended": "Рекомендуется",
-    "mod_info_missing_admin": "Информация для мода ${mod} не была установлена администраторами."
+    "mod_info_missing_admin": "Информация для мода ${mod} не была установлена администраторами.",
+    "instances": "Instances",
+    "news": "News",
+    "hero_default": "Join the Origin Studio adventure.",
+    "in_progress": "In progress…",
+    "closed_early": "The game closed before it started.",
+    "stage_preparing": "Preparing launch",
+    "stage_checking": "Checking files",
+    "stage_downloading": "Downloading files",
+    "stage_installing": "Installing dependencies",
+    "stage_starting": "Starting the game",
+    "remaining": "Time remaining",
+    "no_account_selected": "No account selected. Sign in again from the settings."
 }
