@@ -1,0 +1,7 @@
+{
+    "name": "register-scheme",
+    "version": "0.0.2",
+    "description": "Stub sans code natif : discord-rpc utilise app.setAsDefaultProtocolClient d'Electron, ce module n'est jamais requis.",
+    "main": "index.js",
+    "license": "MIT"
+}

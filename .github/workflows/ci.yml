@@ -37,8 +37,9 @@ jobs:
     needs: create-release
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false          # un échec sur une plateforme n'annule plus les autres
       matrix:
-        os: [macos-14, ubuntu-latest, windows-2022]
+        os: [macos-15, ubuntu-latest, windows-2022]
 
     steps:
       - name: Check out Git repository
@@ -52,7 +53,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: 3.x
+          python-version: '3.11'
 
       - name: Install Dependencies
         run: npm ci
@@ -61,5 +62,13 @@ jobs:
       - name: Build and Publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm run build -- --publish always
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'   # pas de signature : evite la recherche de certificat sur macOS
+        run: |
+          # 3 essais : hdiutil (DMG) echoue parfois de facon aleatoire sur les runners macOS
+          for attempt in 1 2 3; do
+            if npm run build -- --publish always; then exit 0; fi
+            echo "::warning::Build échoué (essai $attempt/3)"
+            sleep 15
+          done
+          exit 1
         shell: bash

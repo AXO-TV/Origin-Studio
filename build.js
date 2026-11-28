@@ -18,9 +18,23 @@ class Index {
     async init() {
         this.obf = true
         this.Fileslist = []
-        process.argv.forEach(async val => {
+        this.publish = undefined      // --publish always|never|onTag|onTagOrDraft (transmis par le workflow GitHub)
+        this.platform = undefined     // --platform=mac|win|linux (optionnel, pour tester une autre plateforme)
+
+        const args = process.argv.slice(2)
+        for (let i = 0; i < args.length; i++) {
+            const val = args[i]
+            if (val === '--publish' || val.startsWith('--publish=')) {
+                this.publish = val.includes('=') ? val.split('=')[1] : args[++i]
+            } else if (val.startsWith('--platform=')) {
+                this.platform = val.split('=')[1]
+            }
+        }
+
+        // Les arguments sont traités dans l'ordre et attendus : --obf doit précéder --build.
+        for (const val of args) {
             if (val.startsWith('--icon')) {
-                return this.iconSet(val.split('=')[1])
+                await this.iconSet(val.split('=')[1])
             }
 
             if (val.startsWith('--obf')) {
@@ -30,9 +44,9 @@ class Index {
 
             if (val.startsWith('--build')) {
                 let buildType = val.split('=')[1]
-                if (buildType == 'platform') return await this.buildPlatform()
+                if (buildType == 'platform') await this.buildPlatform()
             }
-        });
+        }
     }
 
     async Obfuscate() {
@@ -66,8 +80,16 @@ class Index {
 
     async buildPlatform() {
         await this.Obfuscate();
-        builder.build({
+        const targets = this.platform
+            ? ({ mac: builder.Platform.MAC, win: builder.Platform.WINDOWS, linux: builder.Platform.LINUX }[this.platform] || builder.Platform.current()).createTarget()
+            : undefined
+        await builder.build({
+            ...(targets ? { targets } : {}),
+            ...(this.publish ? { publish: this.publish } : {}),
             config: {
+                // Aucun module natif a recompiler : evite node-gyp / python / Xcode, et les builds "universal" sur macOS.
+                npmRebuild: false,
+                buildDependenciesFromSource: false,
                 generateUpdatesFilesForAllChannels: false,
                 appId: preductname,
                 productName: preductname,
@@ -99,6 +121,8 @@ class Index {
                     icon: "./app/assets/images/icon.icns",
                     category: "public.app-category.games",
                     identity: null,
+                    hardenedRuntime: false,
+                    gatekeeperAssess: false,
                     target: [{
                         target: "dmg",
                         arch: "universal"
@@ -119,7 +143,9 @@ class Index {
         }).then(() => {
             console.log('le build est terminé')
         }).catch(err => {
+            // Code de sortie non nul : le job GitHub doit échouer au lieu de passer au vert sans artefact.
             console.error('Error during build!', err)
+            process.exitCode = 1
         })
     }
 
@@ -152,4 +178,7 @@ class Index {
     }
 }
 
-new Index().init();
+new Index().init().catch((err) => {
+    console.error(err)
+    process.exit(1)
+});

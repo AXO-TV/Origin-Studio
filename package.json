@@ -1,7 +1,7 @@
 {
     "name": "origin-studio",
     "preductname": "Origin Studio",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "description": "Launcher du serveur Origin Studio",
     "main": "src/app.js",
     "author": "AXO,Xevos, Riptiaz/Boulldogo/Vexato/Luuxis",
@@ -34,10 +34,14 @@
         "jimp": "^0.22.12",
         "node-abi": "^4.31.0",
         "nodemon": "^3.1.9",
-        "png2icons": "^2.0.1"
+        "png2icons": "^2.0.1",
+        "register-scheme": "file:./stubs/register-scheme"
     },
     "repository": {
         "type": "git",
         "url": "git+https://github.com/AXO-TV/Origin-Studio.git"
+    },
+    "overrides": {
+        "register-scheme": "$register-scheme"
     }
 }
