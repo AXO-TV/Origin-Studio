@@ -5,6 +5,7 @@
  * (check / progress / extract / patch / speed / estimated / data / close / error)
  * en un etat d'interface unique. Rien n'est simule : sans evenement, la barre reste indeterminee.
  */
+import { installRobustDownloader } from './downloader-patch.js';
 const { Launch } = require('minecraft-java-core-azbetter');
 
 const MB = 1048576;
@@ -55,6 +56,11 @@ function errorMessage(err) {
 export default class LaunchSession {
     constructor(callbacks) {
         this.cb = callbacks || {};
+        try {
+            installRobustDownloader();   // reessais, delais longs, ecriture atomique (Google Drive)
+        } catch (e) {
+            console.warn('[Launcher] téléchargeur robuste indisponible, téléchargeur d\'origine utilisé :', e.message);
+        }
         this.launch = new Launch();          // instance neuve a chaque lancement : pas d'ecouteurs cumules
         this.finished = false;
         this.started = false;
